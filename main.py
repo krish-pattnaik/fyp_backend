@@ -53,15 +53,14 @@ def root():
     return {"message": "RetailIQ API is running", "version": "1.0.0"}
 
 
-@app.get("/health", response_model=schemas.HealthResponse, tags=["Health"])
+@app.get("/health")
 def health_check():
-    db_status = check_db_connection()
-    connected = db_status is True
-    return schemas.HealthResponse(
-        status="ok" if connected else "degraded",
-        db_connected=connected,
-        message="All systems operational" if connected else str(db_status),
-    )
+    connected, message = check_db_connection()
+    return {
+        "status": "ok" if connected else "error",
+        "database": "connected" if connected else "disconnected",
+        "message": message
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
